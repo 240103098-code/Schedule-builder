@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schedule Builder — Conflict-Free Timetables</title>
-<script src="/static/timetable.js"></script>
+<script src="/static/timetable.js?v=20261129-registration"></script>
+<script src="/static/waitlist-calendar.js?v=20261129-registration"></script>
 <script>
 try {
   var savedTheme = localStorage.getItem('schedule-theme');
@@ -1070,6 +1071,17 @@ try {
   .lesson-type,.lesson-meta{font:10px var(--mono);margin:3px 0;}
   .lesson-name{font-weight:600;}
   .waitlist-preview{margin-bottom:24px;}
+  #paneWaitlist .lesson-card.is-registration-enrolled{border:2px solid #27714b;}
+  #paneWaitlist .lesson-card.is-registration-waitlisted{border:2px dashed #925000;
+    background-image:repeating-linear-gradient(135deg,transparent,transparent 8px,rgba(146,80,0,.07) 8px,rgba(146,80,0,.07) 16px);}
+  #paneWaitlist .lesson-card.is-registration-selected{border:2px solid #947231;}
+  #paneWaitlist .lesson-registration{display:block;font:700 10px var(--mono);margin-bottom:6px;}
+  .waitlist-calendar-legend{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;font-size:12px;}
+  .waitlist-calendar-key{display:inline-flex;align-items:center;gap:6px;}
+  .waitlist-calendar-key::before{content:'';width:14px;height:14px;border-radius:3px;box-sizing:border-box;}
+  .waitlist-calendar-key.is-enrolled::before{background:#bce8d1;border:2px solid #27714b;}
+  .waitlist-calendar-key.is-waitlisted::before{background:#ffe0b2;border:2px dashed #925000;}
+  .waitlist-calendar-key.is-selected::before{background:#f6c344;border:2px solid #947231;}
   .waitlist-row{padding:16px;margin-bottom:12px;background:var(--board-bg-2);
     border:1px solid var(--board-line);border-radius:8px;line-height:1.5;overflow-wrap:anywhere;}
   .waitlist-row p{margin:4px 0 10px;}
@@ -3495,7 +3507,12 @@ try {
     </div>
     <div class="degree-main">
       <p class="semester-note">Account holds and schedule conflicts keep your position and trigger a warning. Drop an enrollment to release its seats to the next eligible student.</p>
-      <h2>Выбранная квота · расписание</h2>
+      <h2>Ваше расписание · зачисления и очередь</h2>
+      <div class="waitlist-calendar-legend" aria-label="Статусы занятий">
+        <span class="waitlist-calendar-key is-enrolled">Enrolled · зачислен</span>
+        <span class="waitlist-calendar-key is-waitlisted">Waitlist · в очереди</span>
+        <span class="waitlist-calendar-key is-selected">Selected · текущий выбор</span>
+      </div>
       <div id="waitlistPreview" class="waitlist-preview" aria-live="polite"></div>
       <h2 class="title">Your queue positions &amp; enrollments</h2>
       <div id="waitlistEntries" aria-live="polite"></div>
@@ -3545,17 +3562,9 @@ try {
       row(details, (section.parent ? 'Practice · ' : 'Lecture · ') + section.section,
         section.available + ' / ' + section.quota + ' seats available · ' + meetingTimes(section));
     });
-    var events = [];
-    selected.forEach(function(section){
-      section.meetings.forEach(function(meeting){
-        events.push({day:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][meeting.day_of_week - 1],
-          start:meeting.start_time, end:meeting.end_time, week_pattern:meeting.week_pattern,
-          name:section.name, section:section.section, type:section.parent ? 'practice' : 'lecture',
-          color:'#f6c344', quota:section.quota, available:section.available});
-      });
-    });
+    var events = window.WaitlistCalendar.buildEvents(data, lectureEl.value, practiceEl.value);
     var preview = document.getElementById('waitlistPreview'); preview.replaceChildren(
-      window.ScheduleTimetable.render(events, 'Фиксированное время выбранной лекции и практики'));
+      window.ScheduleTimetable.render(events, 'Ваши зачисленные занятия, очередь и выбранные секции · Asia/Qyzylorda'));
     joinBtn.disabled = busy || !lectureEl.value || !practiceEl.value;
     var enrolled = data.enrollments.find(function(e){ return e.course === courseEl.value; });
     document.getElementById('swapSectionBtn').disabled = busy || !enrolled || !lectureEl.value || !practiceEl.value;
