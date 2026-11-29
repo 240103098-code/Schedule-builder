@@ -1106,7 +1106,7 @@ try {
   :root[data-theme="dark"] .course-card.has-prerequisite-error .course-code-input{background:#3A2230; color:#FFB7C4;}
 </style>
 <link rel="stylesheet" href="/static/registration.css?v=20261019-notices1">
-<link rel="stylesheet" href="/static/planner.css?v=20261111-sprint4">
+<link rel="stylesheet" href="/static/planner.css?v=20261129-course-groups">
 </head>
 <body class="auth-pending auth-locked">
 
@@ -1235,6 +1235,8 @@ try {
   <button class="top-tab-btn" id="tabWaitlistBtn" type="button">03 · Waitlists</button>
   <button class="top-tab-btn" id="tabRegistrationBtn" type="button">04 · Advisor &amp; Alerts</button>
   <button class="top-tab-btn" id="tabDraftBtn" type="button">05 · Draft &amp; Conflicts</button>
+  <button class="top-tab-btn" id="tabTermPlanBtn" type="button">06 · Term Planner</button>
+  <button class="top-tab-btn" id="tabSuggestionsBtn" type="button">07 · Course Suggestions</button>
   <button class="top-tab-btn" id="tabGapsBtn" type="button" hidden>Degree Gap Visualizer</button>
   <span class="tabs-spacer"></span>
   <button class="theme-toggle" id="courseNotificationsBtn" type="button" hidden>Уведомления · 0</button>
@@ -2531,9 +2533,9 @@ try {
 (function(){
   "use strict";
 
-  ['Schedule','Degree','Waitlist','Registration','Draft','Gaps'].forEach(function(name){
+  ['Schedule','Degree','Waitlist','Registration','Draft','TermPlan','Suggestions','Gaps'].forEach(function(name){
     document.getElementById('tab' + name + 'Btn').addEventListener('click', function(){
-      ['Schedule','Degree','Waitlist','Registration','Draft','Gaps'].forEach(function(other){
+      ['Schedule','Degree','Waitlist','Registration','Draft','TermPlan','Suggestions','Gaps'].forEach(function(other){
         document.getElementById('tab' + other + 'Btn').classList.toggle('active', name === other);
         document.getElementById('pane' + other).classList.toggle('active', name === other);
       });
@@ -3860,6 +3862,42 @@ try {
     </div>
   </div>
 </div>
+<div class="view-pane" id="paneTermPlan">
+  <div class="degree-app">
+    <div class="degree-sidebar">
+      <div class="brand"><span class="mark">06</span></div>
+      <h1 class="title">Multi-Term Planner</h1>
+      <p class="subtitle">Save a tentative course plan for each semester. This does not register you for classes.</p>
+      <p class="semester-note">Semester projections come from your curriculum, not a confirmed future timetable. Review prerequisites and offerings before registration.</p>
+      <label class="planner-label" for="termStart">STARTING SEMESTER</label>
+      <select class="waitlist-select" id="termStart"></select>
+      <label class="planner-label" for="termHorizon">SEMESTERS TO SHOW</label>
+      <select class="waitlist-select" id="termHorizon"></select>
+    </div>
+    <div class="degree-main">
+      <h2>Plan ahead by semester</h2>
+      <p class="subtitle">Add suggestions to any shown semester. Each addition is saved immediately.</p>
+      <div class="status-line" id="termStatus" role="status" aria-live="polite"></div>
+      <div id="termProjections" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<div class="view-pane" id="paneSuggestions">
+  <div class="degree-app">
+    <div class="degree-sidebar">
+      <div class="brand"><span class="mark">07</span></div>
+      <h1 class="title">Course Suggestions</h1>
+      <p class="subtitle">Courses suggested from your degree gaps and current section availability.</p>
+      <button class="registration-action" id="suggestionsOpenPlanner" type="button">Open term planner</button>
+      <div class="status-line" id="suggestionsStatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="degree-main">
+      <h2>Suggested courses for the upcoming semester</h2>
+      <p class="subtitle">Suggestions are ranked using your missing degree requirements and the recommended semester.</p>
+      <div class="draft-list" id="termRecommendations" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
 <div id="courseNoticeToast" hidden role="status" aria-live="polite">
   <strong id="courseNoticeToastTitle"></strong><p id="courseNoticeToastText"></p>
   <button type="button" id="openCourseNoticeBtn">Открыть</button>
@@ -3870,5 +3908,6 @@ try {
 <script src="/static/vendor/chart.umd.min.js?v=4.4.7"></script>
 <script src="/static/draft-resolver.js?v=20261111-sprint4"></script>
 <script src="/static/gap-visualizer.js?v=20261111-sprint4"></script>
+<script src="/static/term-planner.js?v=20261129-term-qa"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@ from waitlist_service import install_waitlists
 from registration_service import install_registration
 from conflict_resolver import install_conflict_resolver
 from degree_gaps import install_degree_gaps
+from term_planner import install_term_planner
 from prerequisites import install_prerequisite_check
 import mailer
 
@@ -659,6 +660,7 @@ def curriculum_for_user(db: Session, user_id: int) -> tuple[dict, str]:
 
 
 install_degree_gaps(app, SessionLocal, registration, conflict_resolver, UserModel, get_current_user, curriculum_for_user)
+install_term_planner(app, Base, SessionLocal, registration, conflict_resolver, get_current_user, curriculum_for_user)
 install_prerequisite_check(app, get_current_user, curriculum_for_user, SessionLocal)
 
 
